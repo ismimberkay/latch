@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #090B0E;
+  --bg-surface: #12151B;
+  --bg-elevated: #181C24;
+  --border-subtle: #2B3344;
+  --text-primary: #E6EAF2;
+  --text-muted: #93A0B8;
+  --accent-primary: #4F8CFF;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  color: var(--text-primary);
+  font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+*:focus,
+*:focus-visible {
+  outline: none !important;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2B3344 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #2B3344;
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #3B4559;
+}
+
+@keyframes latch-enter-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes latch-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes latch-drawer-in {
+  0% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes latch-backdrop-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes latch-pill-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes latch-check-pop {
+  0% {
+    transform: scale(0.88);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes latch-window-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.965) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes latch-window-exit {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.975) translateY(6px);
+  }
+}
+
+.latch-window-enter {
+  animation: latch-window-enter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.latch-window-exit {
+  animation: latch-window-exit 140ms ease-in both;
+}
+
+.latch-enter-pop {
+  animation: latch-enter-pop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.latch-fade-up {
+  animation: latch-fade-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.latch-drawer-in {
+  animation: latch-drawer-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.latch-backdrop-in {
+  animation: latch-backdrop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.latch-pill-pop {
+  animation: latch-pill-pop 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.latch-check-pop {
+  animation: latch-check-pop 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation: none !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition-duration: 0ms !important;
+  transition-delay: 0ms !important;
+}

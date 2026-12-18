@@ -1,0 +1,15 @@
+node_modules/
+dist/
+target/
+src-tauri/target/
+.cargo/config.toml
+src-tauri/.cargo/config.toml
+.env
+.env.*
+data.json
+*backup*.json
+*.bak
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
