@@ -4,6 +4,7 @@
   "description": "Lightweight Windows reminder and to-do desktop utility built with Tauri v2, Rust, React, and TypeScript.",
   "author": "ismimberkay",
   "license": "MIT",
+  "packageManager": "pnpm@12.29.0",
   "repository": "https://github.com/ismimberkay/latch",
   "private": true,
   "type": "module",
@@ -15,7 +16,6 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
-    "@tauri-apps/plugin-notification": "^2.0.0",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

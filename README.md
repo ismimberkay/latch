@@ -9,7 +9,7 @@
 
 Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It runs locally on 64-bit Windows: the 5-second reminder scheduler, bilingual shorthand parser, embedded chime playback, and atomic JSON store all execute on-device with no backend and no outbound network requests.
 
-> **Quick Start:** Download the portable `latch.exe` or the NSIS installer from [GitHub Releases](https://github.com/ismimberkay/latch/releases), launch Latch, and press `Alt+Space` to add your first reminder.
+> **Quick Start:** Download the portable `latch.exe`, the NSIS setup installer (`Latch_*_x64-setup.exe`), or the MSI package (`Latch_*_x64_en-US.msi`) from [GitHub Releases](https://github.com/ismimberkay/latch/releases), launch Latch, and press `Alt+Space` to add your first reminder.
 
 ---
 
@@ -22,8 +22,8 @@ Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It ru
 
 ## Why This App?
 
-* **Zero idle WebView2 footprint:** Closing the main window tears down the WebView2 process while keeping only the Rust tray icon, global shortcut listener, and 5-second `tokio` scheduler resident (~5.1 MB release executable).
-* **Bilingual keyboard-first capture:** Pressing `Alt+Space` opens a frameless 580×248 capsule centered on the active cursor monitor and parses English and Turkish dates, relative offsets, priorities, tags, and recurrence tokens in a single line.
+* **Zero idle WebView2 footprint:** Closing the main window tears down the WebView2 process while keeping only the Rust tray icon, global shortcut listener, and 5-second `tokio` scheduler resident (~5.1 MiB / 5.36 MB release executable).
+* **Bilingual keyboard-first capture:** Pressing `Alt+Space` opens a frameless 580×258 capsule (580×524 when the date picker is expanded) horizontally centered at 22% of the active cursor monitor's work-area height, parsing English and Turkish dates, relative offsets, priorities, tags, and recurrence tokens in a single line.
 * **Non-intrusive desktop alerts:** Due reminders render in a custom curved 388×182 `WS_EX_NOACTIVATE` bottom-right card that does not steal focus, paired with an embedded MP3 chime and an orange Windows taskbar flash (`FlashWindowEx`).
 
 ---
@@ -49,15 +49,15 @@ Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It ru
 **Requirements:** 64-bit Windows 10 or Windows 11 with Microsoft Edge WebView2 Runtime (pre-installed on Windows 11 and modern Windows 10). No administrator rights required for the portable binary.
 
 1. Open [GitHub Releases](https://github.com/ismimberkay/latch/releases).
-2. Download either the standalone portable `latch.exe` or the NSIS installer (`Latch_*_x64-setup.exe`).
+2. Download the standalone portable `latch.exe`, the NSIS installer (`Latch_*_x64-setup.exe`), or the Windows Installer package (`Latch_*_x64_en-US.msi`).
 3. Launch Latch. Double-click the system tray icon to open the main window, or press `Alt+Space` (default shortcut) from any app to open Quick-Add.
 
 ### Local Development
 
-**Requirements:** Node.js 18+, Rust toolchain (edition 2021), and Microsoft C++ Build Tools (MSVC) on Windows.
+**Requirements:** Node.js 18+ (with `pnpm` or `npm`), Rust toolchain (edition 2021), and Microsoft C++ Build Tools (MSVC) on Windows.
 
 ```bash
-npm install
+pnpm install   # uses committed pnpm-lock.yaml (or `npm install`)
 npm run tauri dev
 ```
 
@@ -74,7 +74,7 @@ npm run tauri build
 | Area | Capability |
 | --- | --- |
 | **Tray & Lifecycle** | Single-instance guard; closing the main window destroys the WebView2 instance and stays resident in the tray; double-click tray icon to reopen; optional Windows login autostart (`--silent`); right-click tray menu for Quick Capture, active task count, snooze last alert (`10m` / `1h`), and 1-hour Quiet Hours (DND). |
-| **Quick-Add Capsule** | Default global shortcut `Alt+Space` (configurable via recorder or presets `Alt+Space`, `Ctrl+Shift+Space`, `Alt+Shift+L`); spawns at 580×248 on the cursor's monitor; auto-dismisses on focus loss after 180 ms. |
+| **Quick-Add Capsule** | Default global shortcut `Alt+Space` (configurable via recorder or presets `Alt+Space`, `Ctrl+Shift+Space`, `Alt+Shift+L`); spawns horizontally centered at 22% work-area height on the cursor's monitor (`580×258` collapsed, `580×524` with date picker expanded); auto-dismisses on focus loss after 180 ms. |
 | **EN / TR Shorthand Parser** | Parses `today` / `bugün`, `tomorrow` / `yarın`, `HH:MM` or `saat 14.30` / `at 14:30`, explicit dates (`DD.MM`, `DD.MM.YYYY`, `YYYY-MM-DD`), relative offsets (`+30m`, `+2h`, `+15dk`, `+2sa`, `+3g`), priorities (`!1`/`!high`/`!yüksek`, `!2`/`!med`/`!orta`, `!3`/`!low`/`!düşük`), `#tag`, and recurrence (`@daily`/`@günlük`, `@weekly`/`@haftalık`, `@weekdays`/`@haftaiçi`, `@monthly`/`@aylık`). |
 | **Notification Overlay** | Curved frameless 388×182 bottom-right card (`WS_EX_NOACTIVATE`, `WS_EX_TOPMOST`, `WS_EX_TOOLWINDOW`) stacking up to 5 active alerts; auto-dismiss defaults to `2500 ms` (configurable: `2500 ms`, `4000 ms`, `8000 ms`, or persistent `0`); missed-reminder badge for alerts overdue by >120 s; inline complete, snooze, and dismiss actions. |
 | **Audio & Taskbar Flash** | Embedded MP3 notification chime decoded and played locally via `rodio` on a dedicated thread (toggleable); triggers orange Windows taskbar flash (`UserAttentionType::Critical` / `FlashWindowEx` with 5 flashes when focused). |
@@ -108,7 +108,7 @@ All task data, settings, and backups stay strictly inside your local Windows app
 npm run dev          # Start Vite dev server
 npm run build        # Type-check with tsc and build frontend bundle
 npm run tauri dev    # Run desktop app in development mode
-npm run tauri build  # Build release binary and NSIS installer
+npm run tauri build  # Build release binary, NSIS setup, and MSI installer
 ```
 
 Run Rust unit tests (parser, storage, recurrence, audio decode, and toast queue):

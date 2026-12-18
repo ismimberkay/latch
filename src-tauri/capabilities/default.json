@@ -19,7 +19,6 @@
     "core:window:allow-is-maximized",
     "core:window:allow-start-dragging",
     "core:window:allow-start-resize-dragging",
-    "core:event:default",
-    "notification:default"
+    "core:event:default"
   ]
 }

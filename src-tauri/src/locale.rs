@@ -59,7 +59,7 @@ const ALERT_TR: AlertCopy = AlertCopy {
     reminder_title: "Latch Hatırlatıcı",
     missed_title: "Kaçırılan Hatırlatıcı",
     check_title: "Latch Bildirim ve Ses Denemesi",
-    check_body: "Sistem bildirimi ve özel ses sorunsuz çalışıyor.",
+    check_body: "Bildirim kartı ve özel ses sorunsuz çalışıyor.",
 };
 
 pub fn tray_tooltip(language: &Language, active: usize, overdue: usize) -> String {
