@@ -15,7 +15,7 @@ Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It ru
 
 ## Quick Navigation
 
-**For Users:** [Why This App?](#why-this-app) · [Download & Setup](#download--setup) · [Features](#features) · [Data & Privacy](#data--privacy)
+**For Users:** [Why This App?](#why-this-app) · [Screenshots](#screenshots) · [Download & Setup](#download--setup) · [Features](#features) · [Data & Privacy](#data--privacy)
 **For Developers:** [Local Development](#local-development) · [Project Layout](#scripts--project-layout) · [Known Limitations](#known-limitations) · [License](#license)
 
 ---
@@ -25,6 +25,22 @@ Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It ru
 * **Zero idle WebView2 footprint:** Closing the main window tears down the WebView2 process while keeping only the Rust tray icon, global shortcut listener, and 5-second `tokio` scheduler resident (~5.1 MB release executable).
 * **Bilingual keyboard-first capture:** Pressing `Alt+Space` opens a frameless 580×248 capsule centered on the active cursor monitor and parses English and Turkish dates, relative offsets, priorities, tags, and recurrence tokens in a single line.
 * **Non-intrusive desktop alerts:** Due reminders render in a custom curved 388×182 `WS_EX_NOACTIVATE` bottom-right card that does not steal focus, paired with an embedded MP3 chime and an orange Windows taskbar flash (`FlashWindowEx`).
+
+---
+
+## Screenshots
+
+**Main Window & Date/Time Picker**
+
+![Latch Main Window](docs/screenshots/main-window.jpg)
+
+**Global Quick-Add Capsule (`Alt+Space`)**
+
+![Latch Quick-Add Capsule](docs/screenshots/quick-add.jpg)
+
+**Settings**
+
+![Latch Settings](docs/screenshots/settings.jpg)
 
 ---
 
@@ -106,6 +122,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 ```text
 latch/
+├── docs/screenshots/           # README application screenshots
 ├── index.html                  # Single HTML entry for main, quick-add, and toast windows
 ├── package.json                # Frontend dependencies and Tauri CLI scripts
 ├── src/                        # React + TypeScript + Tailwind UI
