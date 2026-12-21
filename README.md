@@ -5,6 +5,11 @@
 [![Version](https://img.shields.io/badge/Version-1.0.0-1f6feb)](#download--setup)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6e7681)](#license)
 
+<p align="center">
+  <a href="https://berkaymanci.cloud/"><img src="https://img.shields.io/badge/WEB-berkaymanci.cloud-0F172A?style=for-the-badge&labelColor=1E293B" alt="berkaymanci.cloud" /></a>
+  <a href="mailto:contact@berkaymanci.cloud"><img src="https://img.shields.io/badge/MAIL-contact%40berkaymanci.cloud-2563EB?style=for-the-badge&labelColor=1E293B" alt="contact@berkaymanci.cloud" /></a>
+</p>
+
 **A 64-bit Windows reminder and to-do desktop utility that closes to the system tray with zero idle WebView2 RAM—keeping scheduled reminders active in a ~5 MB native binary.**
 
 Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It runs locally on 64-bit Windows: the 5-second reminder scheduler, bilingual shorthand parser, embedded chime playback, and atomic JSON store all execute on-device with no backend and no outbound network requests.
@@ -156,7 +161,3 @@ latch/
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
----
-
-[berkaymanci.cloud](https://berkaymanci.cloud/)
