@@ -1,8 +1,9 @@
 # Latch
 
+[![CI](https://github.com/ismimberkay/latch/actions/workflows/ci.yml/badge.svg)](https://github.com/ismimberkay/latch/actions/workflows/ci.yml)
 [![Stack](https://img.shields.io/badge/Tauri%20v2-Rust%20%C2%B7%20React%20%C2%B7%20TS-dea584)](#features)
 [![Local-Only](https://img.shields.io/badge/Storage-Local--Only-2ea44f)](#data--privacy)
-[![Version](https://img.shields.io/badge/Version-1.0.0-1f6feb)](#download--setup)
+[![Version](https://img.shields.io/badge/Version-v1.0.1-1f6feb)](#download--setup)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6e7681)](#license)
 
 <p align="center">

@@ -1,11 +1,14 @@
 {
   "name": "latch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lightweight Windows reminder and to-do desktop utility built with Tauri v2, Rust, React, and TypeScript.",
   "author": "ismimberkay",
   "license": "MIT",
   "packageManager": "pnpm@12.29.0",
-  "repository": "https://github.com/ismimberkay/latch",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ismimberkay/latch.git"
+  },
   "private": true,
   "type": "module",
   "scripts": {
