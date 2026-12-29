@@ -7,6 +7,7 @@ import type {
   ParsedQuickInput,
   Task,
   ToastPayload,
+  UpdateCheckResult,
   UpdateTaskInput,
 } from "../types/models";
 
@@ -119,4 +120,12 @@ export function exportStoreJson(): Promise<string> {
 
 export function importStoreJson(raw: string): Promise<AppStore> {
   return invoke<AppStore>("import_store_json", { raw });
+}
+
+export function checkForUpdates(): Promise<UpdateCheckResult> {
+  return invoke<UpdateCheckResult>("check_for_updates");
+}
+
+export function openReleaseUrl(url: string): Promise<void> {
+  return invoke<void>("open_release_url", { url });
 }

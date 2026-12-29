@@ -192,6 +192,18 @@ export interface UiCopy {
     clearCompletedBtn: string;
     confirmClearBtn: string;
     clearedCount: (count: number) => string;
+    updatesTitle: string;
+    updatesDesc: string;
+    currentVersionLabel: (version: string) => string;
+    checkUpdatesBtn: string;
+    checkingUpdatesBtn: string;
+    updateUpToDate: string;
+    updateAvailable: (version: string) => string;
+    updateNoRelease: string;
+    updateRateLimited: string;
+    updateError: string;
+    openReleaseBtn: string;
+    openReleaseError: string;
   };
   toast: {
     reminder: string;

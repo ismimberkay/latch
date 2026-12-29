@@ -193,7 +193,7 @@ pub fn toggle_quick_add_window(app: &AppHandle) {
     }
 
     let width = 580.0;
-    let height = 248.0;
+    let height = 258.0;
     #[cfg(windows)]
     let cursor_target = cursor_monitor_work_area_and_scale(app);
 

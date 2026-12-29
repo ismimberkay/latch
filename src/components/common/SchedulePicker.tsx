@@ -110,7 +110,7 @@ export function SchedulePicker({
     }
   }, [value]);
 
-  const today = useMemo(() => new Date(), []);
+  const today = new Date();
   const cells = useMemo(
     () => buildCalendarCells(viewYear, viewMonth),
     [viewYear, viewMonth]

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { getVersion } from "@tauri-apps/api/app";
 import {
   AlertTriangle,
   Bell,
@@ -6,9 +7,11 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
   Globe,
   HardDrive,
   Keyboard,
+  RefreshCw,
   Sparkles,
   Trash2,
   Upload,
@@ -17,9 +20,11 @@ import {
 import type { UiCopy } from "../../copy";
 import { formatTimeOnly } from "../../lib/datetime";
 import {
+  checkForUpdates,
   clearCompletedTasks,
   exportStoreJson,
   importStoreJson,
+  openReleaseUrl,
   setAnimationsEnabled,
   setAutostart,
   setDndMinutes,
@@ -29,7 +34,7 @@ import {
   testAlert,
   updateGlobalShortcut,
 } from "../../lib/ipc";
-import type { AppSettings, Language } from "../../types/models";
+import type { AppSettings, Language, UpdateCheckResult } from "../../types/models";
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -113,8 +118,25 @@ export function SettingsView({
   const [recordHint, setRecordHint] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [appVersion, setAppVersion] = useState<string>("");
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const recordBtnRef = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    getVersion()
+      .then((ver) => {
+        if (active) {
+          setAppVersion(ver);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const dndRemainingMin = settings.dnd_until
     ? Math.max(
@@ -402,6 +424,52 @@ export function SettingsView({
       setBusyKey(null);
     }
   };
+
+  const handleCheckUpdates = async () => {
+    if (checkingUpdate) {
+      return;
+    }
+    setCheckingUpdate(true);
+    try {
+      const result = await checkForUpdates();
+      setUpdateResult(result);
+      if (result.currentVersion) {
+        setAppVersion(result.currentVersion);
+      }
+    } catch (err) {
+      setUpdateResult({
+        status: "error",
+        currentVersion: appVersion,
+        latestVersion: null,
+        releaseUrl: null,
+        publishedAt: null,
+        message: String(err),
+      });
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const handleOpenRelease = async (url: string) => {
+    try {
+      await openReleaseUrl(url);
+    } catch {
+      onToast(copy.settings.openReleaseError, "error");
+    }
+  };
+
+  const displayedVersion = updateResult?.currentVersion || appVersion;
+  const updateStatusMessage = updateResult
+    ? updateResult.status === "update_available"
+      ? copy.settings.updateAvailable(updateResult.latestVersion ?? "")
+      : updateResult.status === "up_to_date"
+        ? copy.settings.updateUpToDate
+        : updateResult.status === "no_release"
+          ? copy.settings.updateNoRelease
+          : updateResult.message?.toLowerCase().includes("rate limit")
+            ? copy.settings.updateRateLimited
+            : copy.settings.updateError
+    : null;
 
   return (
     <div className="latch-fade-up mx-auto max-w-2xl space-y-4 pb-8">
@@ -792,6 +860,84 @@ export function SettingsView({
             </button>
           </div>
         </div>
+      </section>
+
+      <section className="space-y-4 rounded-[22px] border border-white/[0.1] bg-[#151A24]/90 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4F8CFF]/15 text-[#7FB0FF]">
+              <RefreshCw
+                className={`h-4 w-4 ${checkingUpdate ? "animate-spin" : ""}`}
+              />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-semibold text-[#E6EAF2]">
+                  {copy.settings.updatesTitle}
+                </h2>
+                {displayedVersion && (
+                  <span className="rounded-full border border-white/[0.16] bg-[#0B0E13] px-2.5 py-0.5 font-mono text-xs text-[#93A0B8]">
+                    {copy.settings.currentVersionLabel(displayedVersion)}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-[#93A0B8]">
+                {copy.settings.updatesDesc}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={checkingUpdate}
+            onClick={() => void handleCheckUpdates()}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#4F8CFF]/45 bg-[#4F8CFF]/18 px-3.5 py-1.5 text-xs font-medium text-[#93B8FF] transition-all duration-150 hover:bg-[#4F8CFF]/28 active:scale-[0.97] disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${checkingUpdate ? "animate-spin" : ""}`}
+            />
+            {checkingUpdate
+              ? copy.settings.checkingUpdatesBtn
+              : copy.settings.checkUpdatesBtn}
+          </button>
+        </div>
+
+        {updateResult && updateStatusMessage && (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-xs ${
+              updateResult.status === "update_available"
+                ? "border-[#4F8CFF]/45 bg-[#4F8CFF]/14 text-[#93B8FF]"
+                : updateResult.status === "up_to_date"
+                  ? "border-[#10B981]/40 bg-[#10B981]/16 text-[#6EE7B7]"
+                  : updateResult.status === "no_release"
+                    ? "border-white/[0.14] bg-[#0B0E13]/80 text-[#93A0B8]"
+                    : "border-[#EF4444]/40 bg-[#EF4444]/15 text-[#FCA5A5]"
+            }`}
+          >
+            <span className="inline-flex items-center gap-2 font-medium">
+              {updateResult.status === "up_to_date" ? (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              ) : updateResult.status === "error" ? (
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <Download className="h-3.5 w-3.5 shrink-0" />
+              )}
+              {updateStatusMessage}
+            </span>
+
+            {updateResult.status === "update_available" &&
+              updateResult.releaseUrl && (
+                <button
+                  type="button"
+                  onClick={() => void handleOpenRelease(updateResult.releaseUrl!)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#4F8CFF]/55 bg-[#4F8CFF]/22 px-3 py-1 text-xs font-semibold text-[#E6EAF2] transition-all duration-150 hover:bg-[#4F8CFF]/35 active:scale-[0.97]"
+                >
+                  {copy.settings.openReleaseBtn}
+                  <ExternalLink className="h-3 w-3" />
+                </button>
+              )}
+          </div>
+        )}
       </section>
     </div>
   );

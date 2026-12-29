@@ -206,3 +206,14 @@ pub struct ToastPayload {
     pub is_missed: bool,
     pub is_test: bool,
 }
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateCheckResult {
+    pub status: String,
+    pub current_version: String,
+    pub latest_version: Option<String>,
+    pub release_url: Option<String>,
+    pub published_at: Option<String>,
+    pub message: Option<String>,
+}

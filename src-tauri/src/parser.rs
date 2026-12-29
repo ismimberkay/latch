@@ -294,12 +294,13 @@ fn parse_relative_offset(token: &str, now_local: DateTime<Local>) -> Option<Date
         return None;
     }
     let unit = &rest[digit_len..];
-    match unit {
-        "m" | "min" | "dk" | "dakika" => Some(now_local + Duration::minutes(amount)),
-        "h" | "hr" | "s" | "sa" | "saat" => Some(now_local + Duration::hours(amount)),
-        "d" | "days" | "g" | "gün" | "gun" => Some(now_local + Duration::days(amount)),
-        _ => None,
-    }
+    let delta = match unit {
+        "m" | "min" | "dk" | "dakika" => Duration::try_minutes(amount)?,
+        "h" | "hr" | "s" | "sa" | "saat" => Duration::try_hours(amount)?,
+        "d" | "days" | "g" | "gün" | "gun" => Duration::try_days(amount)?,
+        _ => return None,
+    };
+    now_local.checked_add_signed(delta)
 }
 
 fn parse_time_token(token: &str, allow_ambiguous_dot: bool) -> Option<(u32, u32)> {
@@ -694,5 +695,13 @@ mod tests {
         assert_eq!(parsed.title, "ilaç al");
         assert_eq!(parsed.priority, Priority::High);
         assert_eq!(parsed.tags, vec!["sağlık", "alışveriş"]);
+    }
+
+    #[test]
+    fn relative_offset_overflow_does_not_panic() {
+        let now = base_local(2026, 6, 10, 10, 0);
+        let parsed = parse_quick_input_with_base("+9999999999999d overflow test", now);
+        assert!(parsed.remind_at.is_none());
+        assert_eq!(parsed.title, "+9999999999999d overflow test");
     }
 }

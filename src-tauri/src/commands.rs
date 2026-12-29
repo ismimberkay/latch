@@ -2,13 +2,14 @@ use crate::audio;
 use crate::locale;
 use crate::models::{
     AppSettings, AppStore, CreateTaskInput, Language, ParsedQuickInput, Priority, Task,
-    ToastPayload, UpdateTaskInput,
+    ToastPayload, UpdateCheckResult, UpdateTaskInput,
 };
 use crate::notify::{self, ActiveToastState};
 use crate::parser;
 use crate::shortcuts;
 use crate::storage::StorageEngine;
 use crate::tray;
+use crate::updater;
 use crate::windows;
 use chrono::{Duration, Local, TimeZone, Utc};
 use tauri::{AppHandle, Emitter, State};
@@ -363,4 +364,46 @@ pub fn import_store_json(
     notify_change(&app);
     let _ = app.emit("settings://changed", ());
     storage.get_snapshot()
+}
+
+#[tauri::command]
+pub async fn check_for_updates() -> Result<UpdateCheckResult, String> {
+    Ok(updater::check_for_updates(env!("CARGO_PKG_VERSION"), None).await)
+}
+
+#[tauri::command]
+pub fn open_release_url(url: String) -> Result<(), String> {
+    let repo = updater::resolve_github_repo(None);
+    let safe_url = updater::sanitize_release_url_for_repo(Some(url), &repo)
+        .ok_or_else(|| "INVALID_RELEASE_URL".to_string())?;
+
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", &safe_url])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .map_err(|e| format!("failed to open release URL: {e}"))?;
+        Ok(())
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(&safe_url)
+            .spawn()
+            .map_err(|e| format!("failed to open release URL: {e}"))?;
+        Ok(())
+    }
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(&safe_url)
+            .spawn()
+            .map_err(|e| format!("failed to open release URL: {e}"))?;
+        Ok(())
+    }
 }

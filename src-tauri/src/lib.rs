@@ -8,6 +8,7 @@ pub mod scheduler;
 pub mod shortcuts;
 pub mod storage;
 pub mod tray;
+pub mod updater;
 pub mod windows;
 
 use crate::notify::ActiveToastState;
@@ -57,6 +58,8 @@ pub fn run() {
             commands::open_main_window,
             commands::export_store_json,
             commands::import_store_json,
+            commands::check_for_updates,
+            commands::open_release_url,
         ])
         .setup(|app| {
             let handle = app.handle();

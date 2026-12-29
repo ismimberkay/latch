@@ -79,8 +79,10 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
-        guard.tasks.push(task.clone());
-        persist_atomic(&self.path, &guard)?;
+        let mut staged = guard.clone();
+        staged.tasks.push(task.clone());
+        persist_atomic(&self.path, &staged)?;
+        *guard = staged;
         Ok(task)
     }
 
@@ -93,7 +95,8 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
-        let task = guard
+        let mut staged = guard.clone();
+        let task = staged
             .tasks
             .iter_mut()
             .find(|t| t.id == input.id)
@@ -114,7 +117,8 @@ impl StorageEngine {
         }
         task.updated_at = Utc::now();
         let updated = task.clone();
-        persist_atomic(&self.path, &guard)?;
+        persist_atomic(&self.path, &staged)?;
+        *guard = staged;
         Ok(updated)
     }
 
@@ -123,14 +127,16 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
-        let before = guard.tasks.len();
-        guard.tasks.retain(|t| t.id != id);
-        let removed = guard.tasks.len() < before;
-        if guard.last_notified_task_id.as_deref() == Some(id) {
-            guard.last_notified_task_id = None;
+        let mut staged = guard.clone();
+        let before = staged.tasks.len();
+        staged.tasks.retain(|t| t.id != id);
+        let removed = staged.tasks.len() < before;
+        if staged.last_notified_task_id.as_deref() == Some(id) {
+            staged.last_notified_task_id = None;
         }
         if removed {
-            persist_atomic(&self.path, &guard)?;
+            persist_atomic(&self.path, &staged)?;
+            *guard = staged;
         }
         Ok(removed)
     }
@@ -141,8 +147,10 @@ impl StorageEngine {
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
         if !guard.tasks.iter().any(|t| t.id == task.id) {
-            guard.tasks.push(task.clone());
-            persist_atomic(&self.path, &guard)?;
+            let mut staged = guard.clone();
+            staged.tasks.push(task.clone());
+            persist_atomic(&self.path, &staged)?;
+            *guard = staged;
         }
         Ok(task)
     }
@@ -152,11 +160,13 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
-        let before = guard.tasks.len();
-        guard.tasks.retain(|t| !t.completed);
-        let cleared = before.saturating_sub(guard.tasks.len());
+        let mut staged = guard.clone();
+        let before = staged.tasks.len();
+        staged.tasks.retain(|t| !t.completed);
+        let cleared = before.saturating_sub(staged.tasks.len());
         if cleared > 0 {
-            persist_atomic(&self.path, &guard)?;
+            persist_atomic(&self.path, &staged)?;
+            *guard = staged;
         }
         Ok(cleared)
     }
@@ -166,7 +176,8 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
-        let task = guard
+        let mut staged = guard.clone();
+        let task = staged
             .tasks
             .iter_mut()
             .find(|t| t.id == id)
@@ -201,7 +212,8 @@ impl StorageEngine {
             task.updated_at = now;
         }
         let updated = task.clone();
-        persist_atomic(&self.path, &guard)?;
+        persist_atomic(&self.path, &staged)?;
+        *guard = staged;
         Ok(updated)
     }
 
@@ -210,7 +222,8 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
-        let task = guard
+        let mut staged = guard.clone();
+        let task = staged
             .tasks
             .iter_mut()
             .find(|t| t.id == id)
@@ -232,7 +245,8 @@ impl StorageEngine {
         task.snoozed_count = task.snoozed_count.saturating_add(1);
         task.updated_at = Utc::now();
         let updated = task.clone();
-        persist_atomic(&self.path, &guard)?;
+        persist_atomic(&self.path, &staged)?;
+        *guard = staged;
         Ok(updated)
     }
 
@@ -245,9 +259,10 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
+        let mut staged = guard.clone();
         let target = now + Duration::minutes(minutes);
         let mut snoozed_ids = Vec::new();
-        for task in guard.tasks.iter_mut() {
+        for task in staged.tasks.iter_mut() {
             if !task.completed {
                 if let Some(remind_at) = task.remind_at {
                     if remind_at <= now {
@@ -275,7 +290,8 @@ impl StorageEngine {
             }
         }
         if !snoozed_ids.is_empty() {
-            persist_atomic(&self.path, &guard)?;
+            persist_atomic(&self.path, &staged)?;
+            *guard = staged;
         }
         Ok(snoozed_ids)
     }
@@ -293,9 +309,11 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
-        updater(&mut guard.settings);
-        let settings = guard.settings.clone();
-        persist_atomic(&self.path, &guard)?;
+        let mut staged = guard.clone();
+        updater(&mut staged.settings);
+        let settings = staged.settings.clone();
+        persist_atomic(&self.path, &staged)?;
+        *guard = staged;
         Ok(settings)
     }
 
@@ -304,8 +322,9 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
+        let mut staged = guard.clone();
         let mut due_tasks = Vec::new();
-        for task in guard.tasks.iter_mut() {
+        for task in staged.tasks.iter_mut() {
             if !task.completed && task.notified_at.is_none() {
                 if let Some(remind_at) = task.remind_at {
                     if remind_at <= now {
@@ -317,8 +336,9 @@ impl StorageEngine {
             }
         }
         if let Some(last) = due_tasks.last() {
-            guard.last_notified_task_id = Some(last.id.clone());
-            persist_atomic(&self.path, &guard)?;
+            staged.last_notified_task_id = Some(last.id.clone());
+            persist_atomic(&self.path, &staged)?;
+            *guard = staged;
         }
         Ok(due_tasks)
     }
@@ -345,6 +365,11 @@ impl StorageEngine {
             }
             task.notes = task.notes.trim().to_string();
             task.tags = normalize_tags(std::mem::take(&mut task.tags));
+            if let Some(day) = task.recurrence_anchor_day {
+                if !(1..=31).contains(&day) {
+                    task.recurrence_anchor_day = None;
+                }
+            }
             if task.recurrence != Recurrence::None {
                 let (anchor, base_time) =
                     derive_recurrence_meta(task.remind_at, &task.recurrence, &Local);
@@ -380,8 +405,8 @@ impl StorageEngine {
             .store
             .write()
             .map_err(|_| "storage write lock poisoned".to_string())?;
+        persist_atomic(&self.path, &imported)?;
         *guard = imported;
-        persist_atomic(&self.path, &guard)?;
         Ok(count)
     }
 }
@@ -546,7 +571,7 @@ pub fn advance_recurrence_once_in_tz<Tz: TimeZone>(
             };
             let desired_day = anchor_day.map(u32::from).unwrap_or_else(|| cur_date.day());
             let max_day = days_in_month(year, month);
-            let day = desired_day.min(max_day);
+            let day = desired_day.clamp(1, max_day);
             NaiveDate::from_ymd_opt(year, month, day).expect("valid clamped calendar date")
         }
     };
@@ -948,6 +973,52 @@ mod tests {
         let imported_count = engine.import_json(&exported).expect("import valid");
         assert_eq!(imported_count, 1);
         assert_eq!(engine.list_tasks().expect("list")[0].id, task.id);
+
+        let _ = fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn monthly_recurrence_zero_anchor_day_clamps_and_import_sanitizes() {
+        let tz = FixedOffset::east_opt(3 * 3600).unwrap();
+        let jan_15 = tz
+            .with_ymd_and_hms(2026, 1, 15, 10, 0, 0)
+            .unwrap()
+            .with_timezone(&Utc);
+        let next = advance_recurrence_once_in_tz(
+            jan_15,
+            &Recurrence::Monthly,
+            Some(0),
+            Some("10:00"),
+            &tz,
+        );
+        assert_eq!(
+            next.with_timezone(&tz).date_naive(),
+            NaiveDate::from_ymd_opt(2026, 2, 1).unwrap()
+        );
+
+        let path = temp_store_path("sanitize_anchor_day");
+        let engine = StorageEngine::new_with_path(path.clone()).expect("init storage");
+        let created = engine
+            .create_task(CreateTaskInput {
+                title: "Monthly bill".to_string(),
+                notes: String::new(),
+                priority: Priority::Medium,
+                tags: Vec::new(),
+                remind_at: Some(jan_15),
+                recurrence: Recurrence::Monthly,
+            })
+            .expect("create");
+        let expected_anchor = created.recurrence_anchor_day;
+        let bad_json = engine
+            .export_json()
+            .expect("export")
+            .replace(
+                &format!("\"recurrence_anchor_day\": {}", expected_anchor.unwrap()),
+                "\"recurrence_anchor_day\": 0",
+            );
+        engine.import_json(&bad_json).expect("import sanitized");
+        let tasks = engine.list_tasks().expect("list");
+        assert_eq!(tasks[0].recurrence_anchor_day, expected_anchor);
 
         let _ = fs::remove_dir_all(path.parent().unwrap());
     }

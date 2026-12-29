@@ -48,10 +48,50 @@ const DRAWER_PRESET_KEYS: SchedulePresetKey[] = [
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+function normalizeTag(input: string): string {
+  let hasNonAscii = false;
+  for (const ch of input) {
+    if ((ch.codePointAt(0) ?? 0) > 0x7f) {
+      hasNonAscii = true;
+      break;
+    }
+  }
+  let out = "";
+  for (const ch of input) {
+    switch (ch) {
+      case "İ":
+        out += "i";
+        break;
+      case "I":
+        out += hasNonAscii ? "ı" : "i";
+        break;
+      case "Ğ":
+        out += "ğ";
+        break;
+      case "Ü":
+        out += "ü";
+        break;
+      case "Ş":
+        out += "ş";
+        break;
+      case "Ö":
+        out += "ö";
+        break;
+      case "Ç":
+        out += "ç";
+        break;
+      default:
+        out += ch.toLowerCase();
+        break;
+    }
+  }
+  return out;
+}
+
 function parseTagsInput(raw: string): string[] {
   const parts = raw
     .split(/[\s,]+/)
-    .map((s) => s.trim().replace(/^#+/, "").toLowerCase())
+    .map((s) => normalizeTag(s.trim().replace(/^#+/, "")))
     .filter(Boolean);
   return Array.from(new Set(parts));
 }
