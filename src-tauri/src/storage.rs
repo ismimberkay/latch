@@ -348,8 +348,7 @@ impl StorageEngine {
             .store
             .read()
             .map_err(|_| "storage read lock poisoned".to_string())?;
-        serde_json::to_string_pretty(&*guard)
-            .map_err(|e| format!("failed to serialize store: {e}"))
+        serde_json::to_string_pretty(&*guard).map_err(|e| format!("failed to serialize store: {e}"))
     }
 
     pub fn import_json(&self, raw_json: &str) -> Result<usize, String> {
@@ -448,7 +447,10 @@ fn normalize_tags(tags: Vec<String>) -> Vec<String> {
     let mut result = Vec::new();
     for tag in tags {
         let trimmed = tag.trim().trim_start_matches('#').to_string();
-        if !trimmed.is_empty() && !result.iter().any(|t: &String| t.eq_ignore_ascii_case(&trimmed))
+        if !trimmed.is_empty()
+            && !result
+                .iter()
+                .any(|t: &String| t.eq_ignore_ascii_case(&trimmed))
         {
             result.push(trimmed);
         }
@@ -503,8 +505,8 @@ fn persist_atomic(path: &Path, store: &AppStore) -> Result<(), String> {
         fs::create_dir_all(parent)
             .map_err(|e| format!("failed to create parent directory: {e}"))?;
     }
-    let serialized = serde_json::to_vec_pretty(store)
-        .map_err(|e| format!("failed to serialize store: {e}"))?;
+    let serialized =
+        serde_json::to_vec_pretty(store).map_err(|e| format!("failed to serialize store: {e}"))?;
     let tmp = temp_path(path);
     {
         let mut file =
@@ -615,10 +617,7 @@ fn days_in_month(year: i32, month: u32) -> u32 {
     };
     let first_of_next =
         NaiveDate::from_ymd_opt(next_year, next_month, 1).expect("valid first of next month");
-    first_of_next
-        .pred_opt()
-        .expect("valid previous day")
-        .day()
+    first_of_next.pred_opt().expect("valid previous day").day()
 }
 
 #[cfg(test)]
@@ -741,7 +740,10 @@ mod tests {
         let tz = FixedOffset::east_opt(3 * 3600).unwrap();
         let friday_early_local = tz.with_ymd_and_hms(2026, 5, 1, 1, 30, 0).unwrap();
         assert_eq!(friday_early_local.weekday(), Weekday::Fri);
-        assert_eq!(friday_early_local.with_timezone(&Utc).weekday(), Weekday::Thu);
+        assert_eq!(
+            friday_early_local.with_timezone(&Utc).weekday(),
+            Weekday::Thu
+        );
 
         let next = advance_recurrence_once_in_tz(
             friday_early_local.with_timezone(&Utc),
@@ -1009,13 +1011,10 @@ mod tests {
             })
             .expect("create");
         let expected_anchor = created.recurrence_anchor_day;
-        let bad_json = engine
-            .export_json()
-            .expect("export")
-            .replace(
-                &format!("\"recurrence_anchor_day\": {}", expected_anchor.unwrap()),
-                "\"recurrence_anchor_day\": 0",
-            );
+        let bad_json = engine.export_json().expect("export").replace(
+            &format!("\"recurrence_anchor_day\": {}", expected_anchor.unwrap()),
+            "\"recurrence_anchor_day\": 0",
+        );
         engine.import_json(&bad_json).expect("import sanitized");
         let tasks = engine.list_tasks().expect("list");
         assert_eq!(tasks[0].recurrence_anchor_day, expected_anchor);

@@ -201,7 +201,10 @@ fn map_error_status(current_version: &str, status: StatusCode) -> UpdateCheckRes
     if status == StatusCode::NOT_FOUND {
         return no_release_result(current_version);
     }
-    if matches!(status, StatusCode::FORBIDDEN | StatusCode::TOO_MANY_REQUESTS) {
+    if matches!(
+        status,
+        StatusCode::FORBIDDEN | StatusCode::TOO_MANY_REQUESTS
+    ) {
         return error_result(
             current_version,
             "GitHub API rate limit reached. Please try again later.",
@@ -413,10 +416,7 @@ mod tests {
             result.release_url.as_deref(),
             Some("https://github.com/ismimberkay/latch/releases/tag/v1.1.0")
         );
-        assert_eq!(
-            result.published_at.as_deref(),
-            Some("2026-12-29T12:00:00Z")
-        );
+        assert_eq!(result.published_at.as_deref(), Some("2026-12-29T12:00:00Z"));
         assert!(result.message.is_some());
     }
 

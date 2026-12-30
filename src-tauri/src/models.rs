@@ -1,47 +1,32 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
+    #[default]
     Tr,
     En,
 }
 
-impl Default for Language {
-    fn default() -> Self {
-        Self::Tr
-    }
-}
-
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Priority {
     Low,
+    #[default]
     Medium,
     High,
 }
 
-impl Default for Priority {
-    fn default() -> Self {
-        Self::Medium
-    }
-}
-
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Recurrence {
+    #[default]
     None,
     Daily,
     Weekly,
     Weekdays,
     Monthly,
-}
-
-impl Default for Recurrence {
-    fn default() -> Self {
-        Self::None
-    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]

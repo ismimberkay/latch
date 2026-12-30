@@ -1,10 +1,10 @@
 # Latch
 
 [![CI](https://github.com/ismimberkay/latch/actions/workflows/ci.yml/badge.svg)](https://github.com/ismimberkay/latch/actions/workflows/ci.yml)
-[![Stack](https://img.shields.io/badge/Tauri%20v2-Rust%20%C2%B7%20React%20%C2%B7%20TS-dea584)](#features)
-[![Local-Only](https://img.shields.io/badge/Storage-Local--Only-2ea44f)](#data--privacy)
-[![Version](https://img.shields.io/badge/Version-v1.0.1-1f6feb)](#download--setup)
-[![License: MIT](https://img.shields.io/badge/License-MIT-6e7681)](#license)
+[![Stack](https://img.shields.io/badge/Tauri%20v2-Rust%20%C2%B7%20React%20%C2%B7%20TS-DEA584?style=flat-square)](#features)
+[![Local-Only](https://img.shields.io/badge/Storage-Local--Only-2EA44F?style=flat-square)](#data--privacy)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-2563EB?style=flat-square)](https://github.com/ismimberkay/latch/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](#license)
 
 <p align="center">
   <a href="https://berkaymanci.cloud/"><img src="https://img.shields.io/badge/WEB-berkaymanci.cloud-0F172A?style=for-the-badge&labelColor=1E293B" alt="berkaymanci.cloud" /></a>
@@ -13,9 +13,9 @@
 
 **A 64-bit Windows reminder and to-do desktop utility that closes to the system tray with zero idle WebView2 RAM—keeping scheduled reminders active in a ~5 MB native binary.**
 
-Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It runs locally on 64-bit Windows: the 5-second reminder scheduler, bilingual shorthand parser, embedded chime playback, and atomic JSON store all execute on-device with no backend and no outbound network requests.
+Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It runs locally on 64-bit Windows: the 5-second reminder scheduler, bilingual shorthand parser, embedded chime playback, and atomic JSON store all work completely offline with no backend or background network traffic, connecting to GitHub Releases only when you trigger a manual update check.
 
-> **Quick Start:** Download the portable `latch.exe`, the NSIS setup installer (`Latch_*_x64-setup.exe`), or the MSI package (`Latch_*_x64_en-US.msi`) from [GitHub Releases](https://github.com/ismimberkay/latch/releases), launch Latch, and press `Alt+Space` to add your first reminder.
+> **Quick Start:** Download the portable `latch.exe`, the NSIS setup installer (`Latch_*_x64-setup.exe`), or the MSI package (`Latch_*_x64_en-US.msi`) from [GitHub Releases](https://github.com/ismimberkay/latch/releases/latest), launch Latch, and press `Alt+Space` to add your first reminder.
 
 ---
 
@@ -54,13 +54,13 @@ Latch is built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It ru
 
 **Requirements:** 64-bit Windows 10 or Windows 11 with Microsoft Edge WebView2 Runtime (pre-installed on Windows 11 and modern Windows 10). No administrator rights required for the portable binary.
 
-1. Open [GitHub Releases](https://github.com/ismimberkay/latch/releases).
+1. Open [GitHub Releases](https://github.com/ismimberkay/latch/releases/latest).
 2. Download the standalone portable `latch.exe`, the NSIS installer (`Latch_*_x64-setup.exe`), or the Windows Installer package (`Latch_*_x64_en-US.msi`).
 3. Launch Latch. Double-click the system tray icon to open the main window, or press `Alt+Space` (default shortcut) from any app to open Quick-Add.
 
 ### Local Development
 
-**Requirements:** Node.js 18+ (with `pnpm` or `npm`), Rust toolchain (edition 2021), and Microsoft C++ Build Tools (MSVC) on Windows.
+**Requirements:** Node.js 22+ (with `pnpm` or `npm`), Rust toolchain (edition 2021), and Microsoft C++ Build Tools (MSVC) on Windows.
 
 ```bash
 pnpm install   # uses committed pnpm-lock.yaml (or `npm install`)
@@ -96,6 +96,7 @@ npm run tauri build
 | **Local JSON Store (`%APPDATA%\com.latch.app\data.json`)** | Tasks, notes, tags, recurrence metadata, and app settings | Persistent on disk |
 | **Local Backup (`%APPDATA%\com.latch.app\data.json.bak`)** | Previous committed snapshot written before every atomic rename | Updated on every write |
 | **Embedded Audio Asset (`src-tauri/assets/notification-sound.mp3`)** | Notification chime compiled into the binary via `include_bytes!` | Static binary resource |
+| **GitHub Releases API** (`api.github.com/repos/ismimberkay/latch/releases/latest`) | Latest release tag and notes only on manual update check in Settings (`8 s` timeout, `512 KB` response cap; release URLs allowlisted to `https://github.com/ismimberkay/latch/releases/*`) | None (fetched on demand only) |
 
 | Permission | Why it is needed |
 | --- | --- |
@@ -104,7 +105,7 @@ npm run tauri build
 | **Window Management (`core:window:*`, Win32 DWM/GDI/User32)** | Position frameless windows on the cursor's monitor, suppress DWM frame borders, prevent toast focus stealing, and flash the taskbar icon. |
 | **Single Instance (`tauri-plugin-single-instance`)** | Focus the existing Latch window instead of launching duplicate background schedulers. |
 
-All task data, settings, and backups stay strictly inside your local Windows application data folder. Latch makes zero network requests, collects no telemetry, and operates 100% offline.
+All task data, settings, and backups stay strictly inside your local Windows application data folder. Latch works completely offline with no telemetry or background traffic; it contacts `api.github.com` only when you explicitly trigger a manual update check in Settings.
 
 ---
 

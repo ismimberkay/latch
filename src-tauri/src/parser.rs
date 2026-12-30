@@ -172,8 +172,7 @@ pub fn parse_quick_input_with_base(raw: &str, now_local: DateTime<Local>) -> Par
                             if let Some(next_year_date) =
                                 NaiveDate::from_ymd_opt(date.year() + 1, date.month(), date.day())
                             {
-                                if let Some(next_dt) =
-                                    resolve_local_datetime(next_year_date, 9, 0)
+                                if let Some(next_dt) = resolve_local_datetime(next_year_date, 9, 0)
                                 {
                                     dt = next_dt;
                                 }
@@ -237,7 +236,7 @@ fn normalize_token(input: &str) -> String {
 }
 
 fn normalize_tag(input: &str) -> String {
-    let has_turkish_or_non_ascii = input.chars().any(|ch| !ch.is_ascii());
+    let has_turkish_or_non_ascii = !input.is_ascii();
     let mut out = String::with_capacity(input.len());
     for ch in input.chars() {
         match ch {
@@ -690,8 +689,7 @@ mod tests {
     #[test]
     fn preserves_turkish_uppercase_i_in_tags_and_matches_ascii_keywords() {
         let now = base_local(2026, 6, 10, 10, 0);
-        let parsed =
-            parse_quick_input_with_base("ilaç al #SAĞLIK #ALIŞVERİŞ !HIGH", now);
+        let parsed = parse_quick_input_with_base("ilaç al #SAĞLIK #ALIŞVERİŞ !HIGH", now);
         assert_eq!(parsed.title, "ilaç al");
         assert_eq!(parsed.priority, Priority::High);
         assert_eq!(parsed.tags, vec!["sağlık", "alışveriş"]);

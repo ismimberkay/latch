@@ -66,9 +66,7 @@ pub fn tray_tooltip(language: &Language, active: usize, overdue: usize) -> Strin
     match language {
         Language::En => {
             if overdue > 0 {
-                format!(
-                    "Latch — Double-click to open ({active} active) • {overdue} overdue!"
-                )
+                format!("Latch — Double-click to open ({active} active) • {overdue} overdue!")
             } else {
                 format!("Latch — Double-click to open ({active} active)")
             }
