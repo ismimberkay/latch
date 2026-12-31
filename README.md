@@ -3,7 +3,7 @@
 [![CI](https://github.com/ismimberkay/latch/actions/workflows/ci.yml/badge.svg)](https://github.com/ismimberkay/latch/actions/workflows/ci.yml)
 [![Stack](https://img.shields.io/badge/Tauri%20v2-Rust%20%C2%B7%20React%20%C2%B7%20TS-DEA584?style=flat-square)](#features)
 [![Local-Only](https://img.shields.io/badge/Storage-Local--Only-2EA44F?style=flat-square)](#data--privacy)
-[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-2563EB?style=flat-square)](https://github.com/ismimberkay/latch/releases/latest)
+[![Version: v1.0.2](https://img.shields.io/badge/Version-v1.0.2-2563EB?style=flat-square)](https://github.com/ismimberkay/latch/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](#license)
 
 <p align="center">

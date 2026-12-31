@@ -1,6 +1,6 @@
 [package]
 name = "latch"
-version = "1.0.1"
+version = "1.0.2"
 description = "Lightweight Windows reminder and to-do desktop utility"
 authors = ["ismimberkay"]
 license = "MIT"
